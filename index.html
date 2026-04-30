@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3GPP TS 38.212 Visualization</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glow-header">
+            <h1>5G NR TS 38.212</h1>
+            <p id="header-subtitle">Multiplexing & Channel Coding</p>
+            
+            <nav class="app-tabs">
+                <button class="tab-btn active" data-target="multiplexing-tab">Visualization Flow</button>
+                <button class="tab-btn" data-target="ldpc-tab">LDPC Theory & Mechanics</button>
+                <button class="tab-btn" data-target="polar-tab">Polar Code Theory</button>
+                <button class="tab-btn" data-target="ratematching-tab">Rate Matching</button>
+            </nav>
+        </header>
+
+        <div class="tab-content-container">
+            <!-- Multiplexing Flow Tab -->
+            <main id="multiplexing-tab" class="main-layout tab-pane active">
+            <!-- Left: Control Panel -->
+            <section class="control-panel glass-panel">
+                <h2>Parameters</h2>
+                
+                <div class="form-group">
+                    <label for="channelType">Channel Type</label>
+                    <select id="channelType">
+                        <option value="DL-SCH">DL-SCH (Downlink Shared)</option>
+                        <option value="UL-SCH">UL-SCH (Uplink Shared)</option>
+                        <option value="DCI">DCI (Downlink Control)</option>
+                        <option value="UCI">UCI (Uplink Control)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="tbs-group">
+                    <label for="tbsInput">Transport Block Size (Bits)</label>
+                    <input type="number" id="tbsInput" min="1" max="100000" value="10000">
+                </div>
+
+                <div class="form-group" id="cr-group">
+                    <label for="codeRateInput">Target Code Rate (R)</label>
+                    <div class="range-wrapper">
+                        <input type="range" id="codeRateInput" min="0.01" max="0.99" step="0.01" value="0.50">
+                        <span id="codeRateDisplay">0.50</span>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <h3>Current State</h3>
+                    <div id="stateOutput">
+                        <div class="state-row"><span>Coding Scheme:</span> <strong id="codingSchemeOut">LDPC</strong></div>
+                        <div class="state-row" id="bg-row"><span>Base Graph:</span> <strong id="bgOut">BG1</strong></div>
+                        <div class="state-row" id="cb-row"><span>Code Blocks (C):</span> <strong id="cbOut">2</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Flow Diagram -->
+            <section class="flow-diagram-wrapper">
+                <div class="flow-diagram" id="flowDiagram">
+                    <!-- Nodes injected by JS -->
+                </div>
+            </section>
+        </main>
+
+            <!-- LDPC Theory Tab -->
+            <main id="ldpc-tab" class="ldpc-layout tab-pane">
+                <section class="glass-panel theory-card intro-card">
+                    <h2>LDPC in 5G NR (Quasi-Cyclic LDPC)</h2>
+                    <p>Low-Density Parity-Check (LDPC) codes in 5G NR are used for the data channels (DL-SCH, UL-SCH). They provide extreme performance approaching the Shannon capacity while allowing for highly parallel, low-latency decoder hardware architectures. 3GPP adopted the <strong>QC-LDPC</strong> structure which is defined by a Base Graph (BG) and an expansion factor (lifting size, <span class="math">Z<sub>c</sub></span>).</p>
+                </section>
+
+                <h3 class="section-divider glow-text" style="text-align: center; margin-top: 1rem; color: var(--accent);">Base Graph Architectures (BG1 vs BG2)</h3>
+                <div class="theory-grid" style="margin-top: 1rem;">
+                    <section class="glass-panel theory-card">
+                        <h3>Base Graph 1 (BG1)</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Target Scenario:</strong> High throughput, eMBB data traffic with large payload blocks.</li>
+                                <li><strong>Matrix Dimensions:</strong> <span class="math">46 × 68</span> (Rows × Columns).</li>
+                                <li><strong>Information Columns:</strong> <span class="math">K<sub>b</sub> = 22</span>.</li>
+                                <li><strong>Maximum Length (Z<sub>max</sub>):</strong> <span class="math">8448</span> bits per code block.</li>
+                                <li><strong>Code Rate Support:</strong> Optimized for high rates. Base code rate is 1/3, puncturing allows up to ~8/9.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel theory-card">
+                        <h3>Base Graph 2 (BG2)</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Target Scenario:</strong> URLLC, signaling, small packets, and extended coverage scenarios.</li>
+                                <li><strong>Matrix Dimensions:</strong> <span class="math">42 × 52</span> (Rows × Columns).</li>
+                                <li><strong>Information Columns:</strong> <span class="math">K<sub>b</sub> = 10</span>.</li>
+                                <li><strong>Maximum Length (Z<sub>max</sub>):</strong> <span class="math">3840</span> bits per code block.</li>
+                                <li><strong>Code Rate Support:</strong> Optimized for low rates. Base code rate is 1/5, providing excellent redundancy.</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="theory-grid">
+                    <section class="glass-panel theory-card">
+                        <h3>Encoding Process (Section 5.3.2)</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Parity Check Matrix (H)</strong>: Constructed by expanding the Base Graph (BG1 or BG2) with <span class="math">Z<sub>c</sub> × Z<sub>c</sub></span> cyclically shifted identity matrices.</li>
+                                <li><strong>Core & Extension parts</strong>: The parity check matrix has a dual-diagonal core (allowing linear-time encoding) and an extension for lower rates.</li>
+                                <li><strong>Encoding</strong>: Solves <span class="math">H × c<sup>T</sup> = 0</span>, finding the parity bits such that the parity equations hold.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel theory-card">
+                        <h3>Decoding Algorithms</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Belief Propagation (BP)</strong>: The foundational iterative algorithm representing the code as a bipartite graph (Tanner Graph). Messages pass between Variable Nodes (VNs) and Check Nodes (CNs).</li>
+                                <li><strong>Min-Sum Algorithm</strong>: A simplified, hardware-friendly approximation of BP operating in the Log-Likelihood Ratio (LLR) domain.</li>
+                                <li><strong>Iterative Process</strong>: Decoders run multiple iterations updating LLRs until the parity check <span class="math">H × ĉ<sup>T</sup> = 0</span> is satisfied or max iterations are reached.</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <h3 class="section-divider glow-text" style="text-align: center; margin-top: 2rem; color: var(--accent);">Interactive Walkthrough & Dynamic Tanner Graph</h3>
+                <div class="interactive-panel glass-panel" style="margin-top: 1rem; padding: 1.5rem;">
+                    <div class="interactive-controls" style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: center; margin-bottom: 2rem;">
+                        <div class="form-group" style="margin-bottom: 0; min-width: 250px;">
+                            <label for="snrInput">Signal-to-Noise Ratio (SNR in dB)</label>
+                            <div class="range-wrapper">
+                                <input type="range" id="snrInput" min="-10" max="10" step="0.5" value="2.0">
+                                <span id="snrDisplay" style="font-family: var(--font-mono); color: var(--accent); min-width: 60px;">2.0 dB</span>
+                            </div>
+                        </div>
+                        <button id="transmitBtn" class="action-btn">Transmit & Calculate LLRs</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1.5rem;">
+                        <div class="data-box">
+                            <h4>Codeword (BPSK Modulated)</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">c = [1, 0, 1, 1, 0, 0, 1]<br>Mapping: 0 → +1, 1 → -1</p>
+                            <div id="txSignalList" class="bit-list"></div>
+                        </div>
+                        <div class="data-box">
+                            <h4>Received Signal (with AWGN)</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">y = x + noise</p>
+                            <div id="rxSignalList" class="bit-list"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem; margin-bottom: 2rem; align-items: stretch;">
+                        <div class="data-box" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <h4>Parity Check Matrix (H)</h4>
+                            <pre style="background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 8px; color: var(--accent); font-family: var(--font-mono); font-size: 0.95rem; margin-top: 0.5rem; border: 1px solid var(--border-color); text-align: center;">
+[ 1 1 0 1 | 1 0 0 ]
+[ 0 1 1 1 | 0 1 0 ]
+[ 1 0 1 1 | 0 0 1 ]</pre>
+                        </div>
+                        <div class="data-box">
+                            <h4>Decoding Results (Soft Decision: Min-Sum)</h4>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.5rem;">Belief Propagation (Max 5 Iters). Estimated codeword <span class="math">ĉ</span> derived from final LLRs. Syndrome <span class="math">S = H × ĉ<sup>T</sup></span> (mod 2)</p>
+                            <div id="decodedBitsList" class="bit-list" style="margin-bottom: 1rem;"></div>
+                            <div id="syndromeResult" style="padding: 0.75rem; border-radius: 8px; font-weight: bold; text-align: center; font-size: 1.1rem; border: 1px solid transparent;"></div>
+                        </div>
+                    </div>
+
+                    <h4 style="text-align: center; margin-bottom: 1rem; color: var(--accent);">Dynamic Tanner Graph (H matrix 3x7)</h4>
+                    <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">The numbers inside the Variable Nodes (VNs) represent the calculated Log-Likelihood Ratio (LLR) for each bit.</p>
+                    <div class="tanner-graph" id="dynamicTannerGraph">
+                        <div class="tg-layer vn-layer" id="vnLayer">
+                             <!-- VNs injected by JS -->
+                        </div>
+                        
+                        <div class="tg-connections">
+                            <svg width="100%" height="100%" class="edges-svg" id="edgesSvg">
+                                <!-- Edges injected by JS -->
+                            </svg>
+                        </div>
+
+                        <div class="tg-layer cn-layer" id="cnLayer">
+                             <!-- CNs injected by JS -->
+                        </div>
+                    </div>
+
+                    <h3 class="section-divider glow-text" style="text-align: center; margin-top: 3rem; margin-bottom: 1rem; color: var(--accent);">BER Waterfall Curve (Monte Carlo Simulation)</h3>
+                    <div class="glass-panel" style="padding: 1.5rem; text-align: center;">
+                        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">Simulate the (7,4) code Bit Error Rate over SNR from -10 to 10 dB to visualize the difference between Uncoded BPSK and Coded performance mapping. (Minimum BER bound set to 10<sup>-4</sup>)</p>
+                        <button id="simulateBerBtn" class="action-btn" style="margin-bottom: 1.5rem; width: 300px;">Run Simulation (10,000 blocks)</button>
+                        <div style="position: relative; height: 400px; width: 100%; max-width: 800px; margin: 0 auto; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; border: 1px solid var(--border-color);">
+                            <canvas id="berChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Polar Theory Tab -->
+            <main id="polar-tab" class="ldpc-layout tab-pane">
+                <section class="glass-panel theory-card intro-card">
+                    <h2>Polar Codes in 5G NR</h2>
+                    <p>Polar codes are a breakthrough channel coding method, mathematically proven to achieve Shannon channel capacity. In 5G NR, they are strictly used for encoding control information (DCI on PDCCH and UCI on PUCCH). They rely on the phenomenon of <strong>Channel Polarization</strong>, where recursive combinations of channels create some extremely reliable virtual channels (used for data) and some extremely noisy ones (frozen to fixed values).</p>
+                </section>
+
+                <h3 class="section-divider glow-text" style="text-align: center; margin-top: 1rem; color: var(--accent);">Core Principles</h3>
+                <div class="theory-grid" style="margin-top: 1rem;">
+                    <section class="glass-panel theory-card">
+                        <h3>1. Channel Polarization</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Arikan's Kernel:</strong> Uses the Kronecker power of <span class="math">G<sub>2</sub> = [1 0; 1 1]</span> to recursively polarize bits.</li>
+                                <li><strong>Frozen Bits (0):</strong> The noisiest polarized channels are permanently set to <code>0</code>. These are known by both TX and RX.</li>
+                                <li><strong>Information Bits:</strong> The most reliable polarized channels carry the actual payload.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel theory-card">
+                        <h3>2. Decoding (SC & CA-SCL)</h3>
+                        <div class="theory-content">
+                            <ul class="sci-list">
+                                <li><strong>Successive Cancellation (SC):</strong> Decodes bit-by-bit sequentially. The decision for bit <span class="math">i</span> heavily relies on the hard decisions made for previous bits.</li>
+                                <li><strong>CA-SCL:</strong> 5G uses <strong>CRC-Aided Successive Cancellation List</strong>. It retains multiple surviving decoding paths and uses a CRC to pick the correct final path.</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <h3 class="section-divider glow-text" style="text-align: center; margin-top: 2rem; color: var(--accent);">Interactive (32, 18) Polar Code CA-SCL Simulation</h3>
+                <div class="interactive-panel glass-panel" style="margin-top: 1rem; padding: 1.5rem;">
+                    <p style="color: var(--text-secondary); text-align: center; margin-bottom: 1.5rem;">
+                        Mother code: <span class="math">N = 32</span>. Payload: <span class="math">A = 12</span> bits. CRC: <span class="math">6</span> bits (<span class="math">D⁶+D⁵+1</span>). Total Info: <span class="math">K = 18</span>. Frozen: <span class="math">14</span>.
+                    </p>
+                    <div class="interactive-controls" style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-end; justify-content: center; margin-bottom: 2rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Payload Bits (12 bits)</label>
+                            <input type="text" id="polarPayloadInput" value="101011001100" maxlength="12" style="padding: 0.5rem; font-family: var(--font-mono); font-size: 1rem; width: 160px; background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: #fff; text-align: center;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>List Size (L)</label>
+                            <select id="polarListSize" style="padding: 0.5rem; font-family: var(--font-mono); width: 80px; background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: #fff;">
+                                <option value="2">2</option>
+                                <option value="4" selected>4</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; min-width: 250px;">
+                            <label for="polarSnrInput">Signal-to-Noise Ratio (SNR in dB)</label>
+                            <div class="range-wrapper">
+                                <input type="range" id="polarSnrInput" min="-5" max="15" step="0.5" value="2.0">
+                                <span id="polarSnrDisplay" style="font-family: var(--font-mono); color: var(--accent); min-width: 60px;">2.0 dB</span>
+                            </div>
+                        </div>
+                        <button id="polarTransmitBtn" class="action-btn">Encode & CA-SCL Decode</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1.5rem;">
+                         <div class="data-box">
+                             <h4>1. Transmitter (TX)</h4>
+                             <p style="color: var(--text-secondary); font-size: 0.85rem;">Payload + 6-bit CRC → Map to 18 most reliable bits → Encode <span class="math">x = u · G₃₂</span></p>
+                             <div id="polarTxLog" style="background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 8px; font-family: var(--font-mono); font-size: 0.85rem; color: #e2e8f0; margin-top: 1rem; line-height: 1.6; max-height: 250px; overflow-y: auto;">
+                                 Waiting for transmission...
+                             </div>
+                         </div>
+                         <div class="data-box">
+                             <h4>2. Channel & LLRs</h4>
+                             <p style="color: var(--text-secondary); font-size: 0.85rem;">BPSK Mapping → AWGN Channel → Calculate L(y)</p>
+                             <div id="polarRxLog" style="background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 8px; font-family: var(--font-mono); font-size: 0.85rem; color: #e2e8f0; margin-top: 1rem; line-height: 1.6; max-height: 250px; overflow-y: auto;">
+                                 Waiting for transmission...
+                             </div>
+                         </div>
+                    </div>
+                    
+                    <div class="data-box" style="margin-bottom: 2rem;">
+                        <h4 style="color: #a855f7;">3. CA-SCL Decoding Engine</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem;">Recursive SCL decoding tracks the top <span class="math">L</span> paths using bitwise Path Metrics. Surviving paths undergo TS 38.212 CRC-6 evaluation.</p>
+                        
+                        <!-- Visualizer Container -->
+                        <div id="polarPathVisualizer" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;"></div>
+
+                        <div id="polarSclLog" style="background: rgba(0,0,0,0.5); padding: 1rem; border-radius: 8px; font-family: var(--font-mono); font-size: 0.9rem; color: #e2e8f0; margin-top: 1rem; min-height: 50px; line-height: 1.6; border: 1px solid rgba(168, 85, 247, 0.4);">
+                            Waiting for transmission...
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Rate Matching Tab -->
+            <main class="tab-pane" id="ratematching-tab">
+                <h2 class="neon-text glow" style="margin-bottom: 0.5rem; letter-spacing: 1px;">Rate Matching via Circular Buffer</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem;">According to 3GPP TS 38.212 Section 5.4.2, Rate Matching is used to adapt the fixed length of encoded blocks to the physical channel allocation (which varies depending on the number of resource elements available). For LDPC codes, the data is pushed into a Circular Buffer, and extracting data begins at an offset defined by the Redundancy Version (RV). This enables powerful Hybrid ARQ (HARQ) retransmissions.</p>
+                
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h3>Interactive Circular Buffer Extraction</h3>
+                    </div>
+                    <div class="panel-content">
+                        <div class="input-group" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap;">
+                            <div>
+                                <label>Encoded Length (N<sub>cb</sub>)</label>
+                                <input type="number" id="rmNcb" value="32" min="8" max="64" class="glass-input" style="width: 80px;">
+                            </div>
+                            <div>
+                                <label>Trx Length (E)</label>
+                                <input type="number" id="rmE" value="16" min="1" max="128" class="glass-input" style="width: 80px;">
+                            </div>
+                            <div>
+                                <label>RV</label>
+                                <select id="rmRv" class="glass-input" style="width: 130px;">
+                                    <option value="0">RV 0 (0%)</option>
+                                    <option value="1">RV 1 (25%)</option>
+                                    <option value="2">RV 2 (50%)</option>
+                                    <option value="3">RV 3 (75%)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>AWGN SNR</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="range" id="rmSnrInput" min="-10" max="15" step="0.5" value="0" class="glass-slider" style="width: 100px;">
+                                    <span id="rmSnrDisplay" style="font-weight: bold; width: 50px;">0.0 dB</span>
+                                </div>
+                            </div>
+                            <button id="rmRunBtn" class="primary-btn glow" style="padding: 0.8rem 1.5rem;">Transmit</button>
+                            <button id="rmClearBtn" style="padding: 0.8rem 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 8px; cursor: pointer;">Clear RX</button>
+                        </div>
+
+                        <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                            <div class="data-box" style="flex: 1; min-width: 300px; display: flex; flex-direction: column; align-items: center; position: relative;">
+                                <h4 style="color: #a855f7; margin-bottom: 1rem;">Circular Buffer Visualization</h4>
+                                <div id="rmCircleContainer" style="width: 300px; height: 300px; position: relative; border-radius: 50%; border: 2px dashed rgba(255,255,255,0.1);">
+                                </div>
+                            </div>
+
+                            <div class="data-box" style="flex: 1; min-width: 300px; display: flex; flex-direction: column;">
+                                <h4 style="color: #38bdf8; margin-bottom: 0.5rem;">HARQ Output Stream (E bits)</h4>
+                                <div id="rmOutputList" style="display: flex; flex-wrap: wrap; gap: 0.4rem; font-family: var(--font-mono); min-height: 50px; align-items: flex-start; align-content: flex-start; margin-bottom: 0.5rem;"></div>
+                                
+                                <h4 style="color: #10b981; margin-top: 1rem; margin-bottom: 0.5rem;">Receiver LLR Accumulation Buffer</h4>
+                                <p style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 1rem;">Combined soft values from all previous HARQ transmissions. High magnitude means high confidence.</p>
+                                <div id="rmRxBufferDisplay" style="display: flex; flex-wrap: wrap; gap: 2px; border: 1px solid rgba(255,255,255,0.1); padding: 5px; border-radius: 4px; background: rgba(0,0,0,0.5);"></div>
+                                
+                                <div id="rmStats" style="margin-top: auto; padding: 1rem; border-radius: 8px; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);">
+                                    Waiting for transmission...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Chart.js for BER Plotting -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
